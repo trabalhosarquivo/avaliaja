@@ -102,12 +102,14 @@ export async function createProduct(formData: FormData) {
 
   // 2) foto (opcional)
   let imageUrl: string | null = null
+  const bgRaw = String(formData.get('image_bg') ?? '')
+  const imageBg = /^#[0-9a-f]{6}$/i.test(bgRaw) ? bgRaw.toLowerCase() : null
   const file = formData.get('image')
   if (file instanceof File && file.size > 0) {
     const allowed: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
     const ext = allowed[file.type]
-    if (!ext) fail('A foto precisa ser JPG, PNG ou WebP.')
-    if (file.size > 5 * 1024 * 1024) fail('A foto é grande demais (máximo 5 MB).')
+    if (!ext) fail('Esse tipo de foto não é aceito. Use uma foto em JPG, PNG ou WebP.')
+    if (file.size > 4 * 1024 * 1024) fail('Não foi possível reduzir a foto. Tente enviar outra imagem.')
     const path = `${auth.user.id}/${crypto.randomUUID()}.${ext}`
     const { error: upErr } = await supabase.storage.from('product-images').upload(path, file, {
       contentType: file.type,
@@ -130,6 +132,7 @@ export async function createProduct(formData: FormData) {
     model,
     description,
     image_url: imageUrl,
+    image_bg: imageUrl ? imageBg : null,
     category_id: category!.id,
     created_by: auth.user.id,
   })

@@ -23,6 +23,7 @@ Leva uns 40 minutos.
 2. **SQL Editor → New query**. Rode **nesta ordem**, um arquivo por vez (copie **tudo**, cole e clique em **Run**):
    1. `supabase/schema.sql`
    2. `supabase/atualizacao-2-moderacao.sql` (aprovação de produtos/avaliações e conta de administrador)
+   3. `supabase/atualizacao-3-fotos.sql` (fundo ao redor das fotos)
    O Supabase pode mostrar um aviso de "destructive operations" (por causa da palavra `drop`); é normal, e nada de seu é apagado.
    Cada arquivo diz "Success" e pode ser rodado de novo sem problema.
 3. *(Opcional)* rode `supabase/seed.sql` para ter 3 produtos de exemplo e ver o site "cheio" nos testes.
@@ -80,9 +81,15 @@ where id = (select id from auth.users where email = 'SEU-EMAIL-AQUI');
 
 Faça logout e login no site. Aparece o menu **Admin** no topo, com um **número vermelho** de itens pendentes.
 
+**Fotos:** quem cadastra pode enviar qualquer foto, sem editar nada: o site reduz o tamanho sozinho e mostra a foto
+inteira, preenchendo o espaço ao redor com a cor da borda (se o fundo for liso) ou com branco. Como o produto só
+aparece para o público depois que você aprova, a foto também passa por você: no /admin dá para **trocar ou remover**
+a foto de qualquer produto, antes ou depois de aprovar.
+
 **Tela /admin**
 - **Produtos e avaliações pendentes:** botões *Aprovar* e *Rejeitar*.
 - **Denúncias:** *Ignorar* ou *Remover* o conteúdo denunciado.
+- **Fotos dos produtos:** troque ou remova a foto de qualquer produto aprovado.
 - **Links de compra:** escolha o produto, a loja, o link de afiliado e o preço; dá para apagar também.
 
 Ainda pelo Supabase (Authentication → Users) você pode banir ou apagar contas.
@@ -108,7 +115,7 @@ values (
 ## O que ainda não existe (próximos passos, quando fizer sentido)
 
 - Editar produto e editar avaliação (hoje dá para apagar a avaliação e escrever de novo).
-- Fotos dentro das avaliações, "esta avaliação foi útil?", ordenação/filtros na página do produto.
+- Fotos dentro das avaliações ("fotos de quem comprou"), "esta avaliação foi útil?", ordenação/filtros na página do produto.
 - **Aviso por e-mail** quando chegar algo pendente (hoje o aviso é o número vermelho no menu Admin).
 - Limite automático contra spam.
 - Recuperação de senha pela tela do site ("esqueci minha senha").
@@ -122,3 +129,5 @@ values (
 - `src/app/termos`, `src/app/privacidade` — textos legais · `src/lib/queries.ts` — leituras do banco
 - `supabase/schema.sql` — tabelas, regras de segurança, fotos e denúncias
 - `supabase/atualizacao-2-moderacao.sql` — aprovação, administrador e pessoas de confiança
+- `supabase/atualizacao-3-fotos.sql` — cor de fundo das fotos
+- `src/components/PhotoInput.tsx` — envio de foto (reduz sozinho e escolhe a cor de fundo)

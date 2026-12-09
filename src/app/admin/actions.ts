@@ -95,3 +95,48 @@ export async function deleteOffer(formData: FormData) {
   if (error) fail('Não foi possível apagar o link.', '#links')
   done('Link apagado.', '#links')
 }
+
+// ------------------------------------------------------------------- fotos
+
+function photoAnchor(formData: FormData) {
+  return formData.get('from') === 'produtos' ? '#produtos' : '#fotos'
+}
+
+export async function replaceProductPhoto(formData: FormData) {
+  const supabase = await adminClient()
+  const anchor = photoAnchor(formData)
+  const productId = id(formData, 'product_id')
+  const file = formData.get('image')
+  if (!(file instanceof File) || file.size === 0) fail('Escolha uma foto.', anchor)
+
+  const types: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+  const ext = types[file.type]
+  if (!ext) fail('Esse tipo de foto não é aceito. Use JPG, PNG ou WebP.', anchor)
+  if (file.size > 4 * 1024 * 1024) fail('A foto ficou grande demais. Tente outra.', anchor)
+
+  const bgRaw = String(formData.get('image_bg') ?? '')
+  const bg = /^#[0-9a-f]{6}$/i.test(bgRaw) ? bgRaw.toLowerCase() : null
+
+  const { data: auth } = await supabase.auth.getUser()
+  const path = `${auth.user!.id}/${crypto.randomUUID()}.${ext}`
+  const { error: upErr } = await supabase.storage
+    .from('product-images')
+    .upload(path, file, { contentType: file.type, cacheControl: '31536000' })
+  if (upErr) fail('Não foi possível enviar a foto.', anchor)
+  const url = supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
+
+  const { error } = await supabase.from('products').update({ image_url: url, image_bg: bg }).eq('id', productId)
+  if (error) fail('Não foi possível salvar a foto.', anchor)
+  done('Foto atualizada.', anchor)
+}
+
+export async function removeProductPhoto(formData: FormData) {
+  const supabase = await adminClient()
+  const anchor = photoAnchor(formData)
+  const { error } = await supabase
+    .from('products')
+    .update({ image_url: null, image_bg: null })
+    .eq('id', id(formData, 'product_id'))
+  if (error) fail('Não foi possível remover a foto.', anchor)
+  done('Foto removida.', anchor)
+}

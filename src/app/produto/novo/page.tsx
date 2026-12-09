@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SetupNotice from '@/components/SetupNotice'
+import PhotoInput from '@/components/PhotoInput'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { getCategories } from '@/lib/queries'
 import { createProduct } from '@/app/produto/actions'
@@ -88,10 +89,7 @@ export default async function NovoProdutoPage({
               className={`${field} mt-1`}
             />
           </label>
-          <label className="text-sm font-medium text-slate-700">
-            Foto (opcional) — JPG, PNG ou WebP, até 5 MB
-            <input name="image" type="file" accept="image/jpeg,image/png,image/webp" className={`${field} mt-1`} />
-          </label>
+          <PhotoInput />
           <p className="text-xs text-slate-400">
             Envie apenas fotos suas ou que você tenha direito de usar. Ao cadastrar, você concorda com os{' '}
             <Link href="/termos" className="underline">Termos de Uso</Link>.

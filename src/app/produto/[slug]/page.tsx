@@ -88,10 +88,17 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
       )}
 
       <div className="grid md:grid-cols-2 gap-8 mb-12">
-        <div className="bg-slate-100 rounded-2xl overflow-hidden aspect-[4/3]">
-          {product.image_url && (
+        <div
+          className="rounded-2xl overflow-hidden aspect-[4/3] border border-slate-200"
+          style={{ backgroundColor: product.image_bg ?? '#ffffff' }}
+        >
+          {product.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
+            <img src={product.image_url} alt={product.name} className="w-full h-full object-contain" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300 text-sm">
+              Sem foto
+            </div>
           )}
         </div>
         <div>

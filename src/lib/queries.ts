@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { Category, Offer, ProductSummary, Review, Status } from '@/lib/types'
 
 const PRODUCT_COLUMNS =
-  'id, slug, name, brand, description, image_url, category_slug, category_name, avg_rating, review_count, recommend_pct, status'
+  'id, slug, name, brand, description, image_url, category_slug, category_name, avg_rating, review_count, recommend_pct, status, image_bg'
 
 function normalize(p: ProductSummary): ProductSummary {
   return {
@@ -142,10 +142,13 @@ export type AdminProduct = {
   brand: string | null
   description: string | null
   image_url: string | null
+  image_bg: string | null
   created_at: string
   profiles: { display_name: string | null } | null
   categories: { name: string } | null
 }
+
+export type PhotoProduct = { id: string; name: string; brand: string | null; image_url: string | null; image_bg: string | null }
 
 export type AdminReview = {
   id: string
@@ -198,10 +201,10 @@ export async function getAdminCounts() {
 
 export async function getAdminData() {
   const supabase = await createClient()
-  const [products, reviews, reports, offers, approved] = await Promise.all([
+  const [products, reviews, reports, offers, approved, photos] = await Promise.all([
     supabase
       .from('products')
-      .select('id, slug, name, brand, description, image_url, created_at, profiles(display_name), categories(name)')
+      .select('id, slug, name, brand, description, image_url, image_bg, created_at, profiles(display_name), categories(name)')
       .eq('status', 'pending')
       .order('created_at'),
     supabase
@@ -222,6 +225,12 @@ export async function getAdminData() {
       .order('created_at', { ascending: false })
       .limit(100),
     supabase.from('products').select('id, name, brand').eq('status', 'approved').order('name').limit(500),
+    supabase
+      .from('products')
+      .select('id, name, brand, image_url, image_bg')
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+      .limit(60),
   ])
   return {
     products: (products.data ?? []) as unknown as AdminProduct[],
@@ -229,5 +238,6 @@ export async function getAdminData() {
     reports: (reports.data ?? []) as unknown as AdminReport[],
     offers: (offers.data ?? []) as unknown as AdminOffer[],
     approvedProducts: (approved.data ?? []) as { id: string; name: string; brand: string | null }[],
+    photoProducts: (photos.data ?? []) as PhotoProduct[],
   }
 }

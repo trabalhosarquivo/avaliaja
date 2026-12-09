@@ -13,6 +13,7 @@ export type ProductSummary = {
   review_count: number
   recommend_pct: number | null
   status: Status
+  image_bg: string | null
 }
 
 export type Category = {

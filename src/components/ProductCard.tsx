@@ -8,10 +8,17 @@ export default function ProductCard({ product }: { product: ProductSummary }) {
       href={`/produto/${product.slug}`}
       className="block bg-white rounded-xl border border-slate-200 overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
     >
-      <div className="relative bg-slate-100 h-44">
-        {product.image_url && (
+      <div className="relative h-44" style={{ backgroundColor: product.image_bg ?? '#ffffff' }}>
+        {product.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
+          <img src={product.image_url} alt={product.name} className="w-full h-full object-contain" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300" aria-hidden="true">
+            <svg width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <circle cx="12" cy="12" r="3.5" />
+            </svg>
+          </div>
         )}
         {product.status !== 'approved' && (
           <span

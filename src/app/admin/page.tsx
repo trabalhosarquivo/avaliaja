@@ -3,12 +3,15 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Stars from '@/components/Stars'
 import SetupNotice from '@/components/SetupNotice'
+import PhotoInput from '@/components/PhotoInput'
 import { isSupabaseConfigured } from '@/lib/supabase/server'
 import { getAdminData, isAdmin } from '@/lib/queries'
 import {
   addOffer,
   deleteOffer,
+  removeProductPhoto,
   removeReportedContent,
+  replaceProductPhoto,
   resolveReport,
   setProductStatus,
   setReviewStatus,
@@ -63,7 +66,7 @@ export default async function AdminPage({
   if (!(await isAdmin())) notFound()
 
   const { aviso, erro } = await searchParams
-  const { products, reviews, reports, offers, approvedProducts } = await getAdminData()
+  const { products, reviews, reports, offers, approvedProducts, photoProducts } = await getAdminData()
   const field = 'w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:border-blue-400 outline-none'
   const card = 'bg-white rounded-2xl border border-slate-200'
 
@@ -82,6 +85,9 @@ export default async function AdminPage({
         <a href="#denuncias" className="px-3 py-1.5 rounded-full bg-white border border-slate-200 font-medium">
           Denúncias ({reports.length})
         </a>
+        <a href="#fotos" className="px-3 py-1.5 rounded-full bg-white border border-slate-200 font-medium">
+          Fotos dos produtos
+        </a>
         <a href="#links" className="px-3 py-1.5 rounded-full bg-white border border-slate-200 font-medium">
           Links de compra
         </a>
@@ -99,10 +105,13 @@ export default async function AdminPage({
           <div className="flex flex-col gap-3">
             {products.map((p) => (
               <div key={p.id} className={`${card} p-4 flex flex-col sm:flex-row gap-4 sm:items-center`}>
-                <div className="w-full sm:w-24 h-24 rounded-lg bg-slate-100 overflow-hidden shrink-0">
+                <div
+                  className="w-full sm:w-24 h-24 rounded-lg border border-slate-200 overflow-hidden shrink-0"
+                  style={{ backgroundColor: p.image_bg ?? '#ffffff' }}
+                >
                   {p.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+                    <img src={p.image_url} alt="" className="w-full h-full object-contain" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -115,6 +124,26 @@ export default async function AdminPage({
                   <Link href={`/produto/${p.slug}`} className="text-xs text-blue-600 font-medium">
                     Ver página
                   </Link>
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-xs font-semibold text-slate-600 select-none">
+                      Trocar ou remover a foto
+                    </summary>
+                    <form action={replaceProductPhoto} className="mt-2 flex flex-col gap-2 max-w-sm">
+                      <input type="hidden" name="product_id" value={p.id} />
+                      <input type="hidden" name="from" value="produtos" />
+                      <PhotoInput label="Nova foto" />
+                      <button className="self-start bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
+                        Salvar nova foto
+                      </button>
+                    </form>
+                    {p.image_url && (
+                      <form action={removeProductPhoto} className="mt-2">
+                        <input type="hidden" name="product_id" value={p.id} />
+                        <input type="hidden" name="from" value="produtos" />
+                        <button className="text-xs text-red-600 hover:underline">Remover a foto atual</button>
+                      </form>
+                    )}
+                  </details>
                 </div>
                 <Buttons action={setProductStatus} id={p.id} />
               </div>
@@ -217,6 +246,63 @@ export default async function AdminPage({
                 </div>
               )
             })}
+          </div>
+        )}
+      </section>
+
+      {/* ------------------------------------------------ fotos */}
+      <section id="fotos" className="mb-12 scroll-mt-24">
+        <h2 className="text-xl font-bold mb-1">Fotos dos produtos</h2>
+        <p className="text-xs text-slate-500 mb-3">
+          Os 60 produtos aprovados mais recentes. Troque por uma foto melhor quando quiser; a foto antiga some do site.
+        </p>
+        {photoProducts.length === 0 ? (
+          <p className="text-sm text-slate-500">Nenhum produto aprovado ainda.</p>
+        ) : (
+          <div className={`${card} divide-y divide-slate-100`}>
+            {photoProducts.map((p) => (
+              <div key={p.id} className="p-3 flex gap-3 items-start">
+                <div
+                  className="w-20 h-16 rounded-lg border border-slate-200 overflow-hidden shrink-0"
+                  style={{ backgroundColor: p.image_bg ?? '#ffffff' }}
+                >
+                  {p.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.image_url} alt="" className="w-full h-full object-contain" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-400 bg-slate-50">
+                      sem foto
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">
+                    {p.name}
+                    {p.brand && <span className="text-slate-400"> · {p.brand}</span>}
+                  </p>
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-xs font-semibold text-blue-600 select-none">
+                      Trocar foto
+                    </summary>
+                    <form action={replaceProductPhoto} className="mt-2 flex flex-col gap-2 max-w-sm">
+                      <input type="hidden" name="product_id" value={p.id} />
+                      <input type="hidden" name="from" value="fotos" />
+                      <PhotoInput label="Nova foto" />
+                      <button className="self-start bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
+                        Salvar nova foto
+                      </button>
+                    </form>
+                    {p.image_url && (
+                      <form action={removeProductPhoto} className="mt-2">
+                        <input type="hidden" name="product_id" value={p.id} />
+                        <input type="hidden" name="from" value="fotos" />
+                        <button className="text-xs text-red-600 hover:underline">Remover a foto atual</button>
+                      </form>
+                    )}
+                  </details>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>

@@ -164,6 +164,18 @@ grant select, insert, update, delete on public.offers to authenticated;
 grant select, insert, update on public.reports to authenticated;
 grant select on public.profiles to anon, authenticated;
 
+-- ---------- Cor de fundo da foto (preenche o espaço ao redor da foto) ----------
+
+alter table public.products add column if not exists image_bg text;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'products_image_bg_check') then
+    alter table public.products
+      add constraint products_image_bg_check check (image_bg is null or image_bg ~ '^#[0-9a-fA-F]{6}$');
+  end if;
+end $$;
+
 -- ---------- Nota média: só avaliações aprovadas entram na conta ----------
 
 create or replace view public.products_with_stats
@@ -185,7 +197,8 @@ select
     else round(100.0 * count(*) filter (where r.recommends) / count(r.id))
   end as recommend_pct,
   p.created_by,
-  p.status
+  p.status,
+  p.image_bg
 from public.products p
 left join public.categories c on c.id = p.category_id
 left join public.reviews r on r.product_id = p.id and r.status = 'approved'
