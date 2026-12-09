@@ -52,6 +52,11 @@ export default async function PerfilPage({ params }: Props) {
               <div key={r.id} className="py-4 border-b border-slate-100 last:border-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <Stars rating={r.rating} />
+                  {r.status !== 'approved' && (
+                    <span className="text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-2 py-0.5">
+                      {r.status === 'pending' ? 'Aguardando aprovação' : 'Não aprovada'}
+                    </span>
+                  )}
                   <span className="text-xs text-slate-400 ml-auto">
                     {new Date(r.created_at).toLocaleDateString('pt-BR')}
                   </span>

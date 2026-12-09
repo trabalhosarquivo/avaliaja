@@ -36,7 +36,7 @@ export async function submitReview(formData: FormData) {
     redirect(`${back}?erro=${enc('Escolha uma nota e escreva um título.')}#avaliar`)
   }
 
-  const { error } = await supabase.from('reviews').insert({
+  const { data: inserted, error } = await supabase.from('reviews').insert({
     product_id: productId,
     user_id: auth.user.id,
     rating,
@@ -46,7 +46,7 @@ export async function submitReview(formData: FormData) {
     cons: lines(formData.get('cons')),
     recommends: formData.get('recommends') === 'sim',
     usage_time: String(formData.get('usage_time') ?? '').trim() || null,
-  })
+  }).select('status').single()
 
   if (error) {
     const msg = error.code === '23505' ? 'Você já avaliou este produto.' : 'Não foi possível salvar sua avaliação.'
@@ -55,7 +55,7 @@ export async function submitReview(formData: FormData) {
 
   revalidatePath(back)
   revalidatePath('/')
-  redirect(`${back}?ok=1#avaliacoes`)
+  redirect(`${back}?ok=${inserted?.status === 'pending' ? 'pendente' : '1'}#avaliacoes`)
 }
 
 export async function deleteReview(formData: FormData) {
@@ -134,7 +134,7 @@ export async function createProduct(formData: FormData) {
     created_by: auth.user.id,
   })
   if (error) {
-    if (error.code === '23505') fail('Esse produto já está cadastrado. Use a busca para encontrá-lo.')
+    if (error.code === '23505') fail('Esse produto já foi cadastrado (pode estar aguardando aprovação). Use a busca para procurá-lo.')
     fail('Não foi possível cadastrar o produto agora. Tente de novo.')
   }
 

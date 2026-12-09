@@ -56,7 +56,8 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
 
       {novo && (
         <p className="mb-6 rounded-lg bg-green-50 border border-green-100 text-green-700 text-sm p-3">
-          Produto cadastrado! Que tal ser a primeira pessoa a avaliá-lo?
+          Produto enviado para aprovação! Por enquanto só você enxerga esta página. Assim que for aprovado, ele
+          aparece para todo mundo. Enquanto isso, já pode deixar a sua avaliação.
         </p>
       )}
       {existe && (
@@ -72,6 +73,17 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
       {denunciado && (
         <p className="mb-6 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-sm p-3">
           Denúncia enviada. Obrigado por ajudar a manter o site confiável.
+        </p>
+      )}
+
+      {product.status === 'pending' && (
+        <p className="mb-6 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3">
+          <strong>Aguardando aprovação.</strong> Este produto só aparece para quem o cadastrou e para o administrador.
+        </p>
+      )}
+      {product.status === 'rejected' && (
+        <p className="mb-6 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm p-3">
+          <strong>Produto não aprovado.</strong> Ele não aparece para o público.
         </p>
       )}
 
@@ -140,7 +152,9 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
         <h2 className="text-2xl font-bold mb-4">Avaliações</h2>
         {ok && (
           <p className="mb-4 rounded-lg bg-green-50 border border-green-100 text-green-700 text-sm p-3">
-            Avaliação publicada. Obrigado!
+            {ok === 'pendente'
+              ? 'Avaliação enviada! Como é a sua primeira, ela passa por uma aprovação e por enquanto só você a vê. As próximas já saem publicadas.'
+              : 'Avaliação publicada. Obrigado!'}
           </p>
         )}
         {reviews.length === 0 ? (
@@ -154,6 +168,11 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
                     {r.profiles?.display_name ?? 'Usuário'}
                   </Link>
                   <Stars rating={r.rating} />
+                  {r.status !== 'approved' && (
+                    <span className="text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-2 py-0.5">
+                      {r.status === 'pending' ? 'Aguardando aprovação (só você vê)' : 'Não aprovada'}
+                    </span>
+                  )}
                   <span className="text-xs text-slate-400 ml-auto">
                     {new Date(r.created_at).toLocaleDateString('pt-BR')}
                   </span>

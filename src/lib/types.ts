@@ -1,3 +1,5 @@
+export type Status = 'pending' | 'approved' | 'rejected'
+
 export type ProductSummary = {
   id: string
   slug: string
@@ -10,6 +12,7 @@ export type ProductSummary = {
   avg_rating: number
   review_count: number
   recommend_pct: number | null
+  status: Status
 }
 
 export type Category = {
@@ -37,5 +40,6 @@ export type Review = {
   recommends: boolean
   usage_time: string | null
   created_at: string
+  status: Status
   profiles: { display_name: string | null; username: string | null; avatar_url: string | null } | null
 }

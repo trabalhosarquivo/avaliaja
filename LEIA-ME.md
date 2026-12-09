@@ -20,9 +20,12 @@ Leva uns 40 minutos.
 
 1. Crie conta em https://supabase.com → **New project** (nome `avaliaja`, uma senha de banco que você guarda,
    região **South America (São Paulo)**). Espere uns 2 minutos.
-2. **SQL Editor → New query**. Abra `supabase/schema.sql`, copie **tudo**, cole e clique em **Run**. Deve dizer "Success".
-   (É seguro rodar de novo; não apaga nada.)
-3. *(Opcional)* rode também `supabase/seed.sql` para ter 3 produtos de exemplo e ver o site "cheio" nos testes.
+2. **SQL Editor → New query**. Rode **nesta ordem**, um arquivo por vez (copie **tudo**, cole e clique em **Run**):
+   1. `supabase/schema.sql`
+   2. `supabase/atualizacao-2-moderacao.sql` (aprovação de produtos/avaliações e conta de administrador)
+   O Supabase pode mostrar um aviso de "destructive operations" (por causa da palavra `drop`); é normal, e nada de seu é apagado.
+   Cada arquivo diz "Success" e pode ser rodado de novo sem problema.
+3. *(Opcional)* rode `supabase/seed.sql` para ter 3 produtos de exemplo e ver o site "cheio" nos testes.
    **Apague-os antes de divulgar** (Table Editor → `products` → selecione → delete).
 4. **Authentication → Sign In / Providers → Email**:
    - Para amigos entrarem sem fricção, deixe **Confirm email desligado** nos primeiros testes.
@@ -59,13 +62,30 @@ Precisa do Node.js 20+ (https://nodejs.org, versão LTS). Dentro desta pasta:
 - [ ] Você mesmo cadastrou 1 produto e fez 1 avaliação de ponta a ponta, de um celular.
 - [ ] Decidiu sobre "Confirm email" (Parte 1, item 4).
 
-## Como moderar (você é o administrador)
+## Aprovação e administração (você é o administrador)
 
-Tudo pelo **Table Editor** do Supabase:
-- **reports**: lista de denúncias (coluna `review_id` ou `product_id`, `reason`, `details`). Depois de resolver, mude `status`.
-- Para remover uma avaliação ou produto: abra a tabela `reviews` ou `products`, selecione a linha e delete.
-- **Links de afiliado**: tabela `offers` (`product_id`, `store`, `url`, `price`). Só você edita; usuários não conseguem.
-- Para impedir alguém de usar o site: Authentication → Users → delete/ban.
+**Regras do site**
+- **Produto novo:** só quem cadastrou (e você) enxerga, com o selo "Aguardando aprovação", até você aprovar.
+- **Avaliação:** a **primeira** de cada pessoa fica pendente (só ela e você veem). Quando você aprova, a pessoa vira
+  "de confiança" e as próximas avaliações dela saem publicadas direto. Avaliação pendente **não** entra na nota média.
+- Só você aprova, rejeita, remove e cadastra links de compra. Ninguém vira administrador pelo site.
+
+**Como virar administrador** (uma vez só): crie sua conta **no site** (a mesma que você usa para entrar), e então
+no Supabase → SQL Editor rode, trocando pelo e-mail dessa conta:
+
+```sql
+update public.profiles set is_admin = true
+where id = (select id from auth.users where email = 'SEU-EMAIL-AQUI');
+```
+
+Faça logout e login no site. Aparece o menu **Admin** no topo, com um **número vermelho** de itens pendentes.
+
+**Tela /admin**
+- **Produtos e avaliações pendentes:** botões *Aprovar* e *Rejeitar*.
+- **Denúncias:** *Ignorar* ou *Remover* o conteúdo denunciado.
+- **Links de compra:** escolha o produto, a loja, o link de afiliado e o preço; dá para apagar também.
+
+Ainda pelo Supabase (Authentication → Users) você pode banir ou apagar contas.
 
 ## Cadastrar link de afiliado em um produto (SQL)
 
@@ -89,7 +109,8 @@ values (
 
 - Editar produto e editar avaliação (hoje dá para apagar a avaliação e escrever de novo).
 - Fotos dentro das avaliações, "esta avaliação foi útil?", ordenação/filtros na página do produto.
-- Painel de administração próprio (hoje é o Supabase) e limite automático contra spam.
+- **Aviso por e-mail** quando chegar algo pendente (hoje o aviso é o número vermelho no menu Admin).
+- Limite automático contra spam.
 - Recuperação de senha pela tela do site ("esqueci minha senha").
 - Programas de afiliados (Amazon, Mercado Livre...) costumam exigir um site já no ar com conteúdo para aprovar.
 
@@ -97,6 +118,7 @@ values (
 
 - `src/app/page.tsx` — início · `src/app/busca` — busca · `src/app/produto/[slug]` — página do produto
 - `src/app/produto/novo` — cadastro de produto · `src/app/produto/actions.ts` — avaliar, apagar, cadastrar, denunciar
-- `src/app/usuario/[id]` — perfil · `src/app/entrar` e `src/app/auth` — login/cadastro
+- `src/app/admin` — tela do administrador · `src/app/usuario/[id]` — perfil · `src/app/entrar` e `src/app/auth` — login/cadastro
 - `src/app/termos`, `src/app/privacidade` — textos legais · `src/lib/queries.ts` — leituras do banco
 - `supabase/schema.sql` — tabelas, regras de segurança, fotos e denúncias
+- `supabase/atualizacao-2-moderacao.sql` — aprovação, administrador e pessoas de confiança

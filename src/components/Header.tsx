@@ -1,10 +1,13 @@
 import Link from 'next/link'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { getAdminCounts, isAdmin } from '@/lib/queries'
 import { signOut } from '@/app/auth/actions'
 
 export default async function Header() {
   let userName: string | null = null
   let userId: string | null = null
+  let admin = false
+  let pending = 0
   if (isSupabaseConfigured()) {
     const supabase = await createClient()
     const { data } = await supabase.auth.getUser()
@@ -16,6 +19,11 @@ export default async function Header() {
         .eq('id', data.user.id)
         .maybeSingle()
       userName = profile?.display_name ?? data.user.email ?? 'Minha conta'
+      admin = await isAdmin()
+      if (admin) {
+        const c = await getAdminCounts()
+        pending = c.products + c.reviews + c.reports
+      }
     }
   }
 
@@ -51,6 +59,19 @@ export default async function Header() {
             <span className="hidden sm:inline">Cadastrar produto</span>
             <span className="sm:hidden">+ Produto</span>
           </Link>
+          {admin && (
+            <Link
+              href="/admin"
+              className="px-2 sm:px-3 py-2 font-semibold text-slate-900 hover:text-blue-700 flex items-center gap-1.5"
+            >
+              Admin
+              {pending > 0 && (
+                <span className="bg-red-600 text-white text-xs font-bold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
+                  {pending}
+                </span>
+              )}
+            </Link>
+          )}
           {userId ? (
             <>
               <Link

@@ -13,6 +13,17 @@ export default function ProductCard({ product }: { product: ProductSummary }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
         )}
+        {product.status !== 'approved' && (
+          <span
+            className={`absolute top-3 right-3 text-xs font-semibold rounded-full px-2.5 py-0.5 border ${
+              product.status === 'pending'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : 'bg-red-50 text-red-700 border-red-200'
+            }`}
+          >
+            {product.status === 'pending' ? 'Aguardando aprovação' : 'Não aprovado'}
+          </span>
+        )}
         {product.category_name && (
           <span className="absolute top-3 left-3 text-xs font-medium bg-white/90 text-blue-700 border border-blue-100 rounded-full px-2.5 py-0.5">
             {product.category_name}
