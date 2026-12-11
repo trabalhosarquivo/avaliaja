@@ -30,7 +30,7 @@ export default async function Home() {
       >
         <div className="relative max-w-3xl mx-auto text-center">
           <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4 tracking-tight">
-            Saiba o que as pessoas falam sobre <span className="text-blue-600">qualquer produto</span>
+            Saiba o que as pessoas estão falando sobre <span className="text-blue-600">qualquer produto</span>
           </h1>
           <p className="text-lg text-slate-500 mb-10 max-w-xl mx-auto leading-relaxed">
             Reviews reais da comunidade antes de você comprar.
